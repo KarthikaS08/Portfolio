@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Karthika's Portfolio</title>
+  <meta name="description"
+    content="Dark, modern, heavily-animated personal portfolio with full-page transitions using HTML, CSS, and Framer Motion (Motion One)." />
+  <!-- Optional fonts (pure CSS, no JS frameworks) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0a0b10;
+      /* deep dark */
+      --panel: #0f1017;
+      /* slightly lighter dark */
+      --text: #e8eaf1;
+      /* near-white */
+      --muted: #9aa1b2;
+      /* muted text */
+      --accent: #7b61ff;
+      /* violet */
+      --accent-2: #19e3ff;
+      /* cyan */
+      --radius: 20px;
+      --gap: 18px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      height: 100%;
+    }
+
+    body {
+      margin: 0;
+      font-family: "Inter", system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
+      color: var(--text);
+      background: radial-gradient(1200px 700px at 20% -10%, #4d3cff22, transparent 60%),
+        radial-gradient(900px 600px at 120% 20%, #19e3ff11, transparent 60%),
+        var(--bg);
+      overflow: hidden;
+      /* we control page flow manually for full-page transitions */
+    }
+
+    /* Top Navigation */
+    .nav {
+      position: fixed;
+      top: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: linear-gradient(180deg, #ffffff08, #00000033);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid #ffffff10;
+      border-radius: 999px;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      z-index: 50;
+      box-shadow: 0 20px 40px #00000060, inset 0 1px 0 #ffffff0f;
+    }
+
+    .nav a {
+      text-decoration: none;
+      color: var(--text);
+      font-weight: 600;
+      font-size: 14px;
+      opacity: 0.75;
+      padding: 8px 12px;
+      border-radius: 999px;
+    }
+
+    .nav a:hover,
+    .nav a.active {
+      opacity: 1;
+      background: #ffffff12;
+    }
+
+    /* Full-page sections */
+    .page {
+      position: absolute;
+      inset: 0;
+      height: 100vh;
+      width: 100vw;
+      display: none;
+      /* only active page is shown */
+      padding: 0 24px 10vh;
+      /* bottom breathing space */
+      text-align: center;
+      place-content: center;
+      /* horizontal + vertical center in grid */
+      display: grid;
+    }
+
+    .page-content {
+      margin-top: 100px;
+      max-width: 1500px;
+      margin-inline: auto;
+      display: grid;
+      gap: 18px;
+      align-items: center;
+      justify-items: center;
+      padding: 24px;
+      border-radius: var(--radius);
+      background: linear-gradient(180deg, #ffffff05, #00000024);
+      border: 1px solid #ffffff12;
+      box-shadow: 0 40px 120px #00000080, inset 0 1px 0 #ffffff14;
+    }
+
+    h1 {
+      font-size: clamp(32px, 6vw, 64px);
+      line-height: 1.05;
+      margin: 0;
+    }
+
+    h2 {
+      font-size: clamp(24px, 3.6vw, 36px);
+      margin: 0 0 6px;
+    }
+
+    p {
+      color: var(--muted);
+      margin: 0;
+      font-size: 16px;
+    }
+
+    .cta {
+      display: flex;
+      gap: var(--gap);
+      flex-wrap: wrap;
+      justify-content: center;
+      margin-top: 8px;
+    }
+
+    .btn {
+      background: linear-gradient(180deg, var(--accent), #5c45d8);
+      color: white;
+      text-decoration: none;
+      font-weight: 700;
+      padding: 12px 18px;
+      border-radius: 14px;
+      border: 0;
+      cursor: pointer;
+      box-shadow: 0 10px 24px #7b61ff40, inset 0 1px 0 #ffffff44;
+    }
+
+    .btn.secondary {
+      background: linear-gradient(180deg, #172033, #121625);
+      color: var(--text);
+      border: 1px solid #ffffff1f;
+    }
+
+    /* Cards / grids */
+    .grid {
+      display: grid;
+      gap: var(--gap);
+    }
+
+    .grid.skills {
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    }
+
+    .card {
+      padding: 18px;
+      border-radius: 16px;
+      background: linear-gradient(180deg, #ffffff06, #00000020);
+      border: 1px solid #ffffff12;
+      min-height: 70px;
+    }
+
+    /* Projects */
+    .projects {
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    }
+
+    .project-card {
+      position: relative;
+      overflow: hidden;
+    }
+
+    .project-card a {
+      color: var(--accent-2);
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    /* Fake terminal */
+    .terminal {
+      width: min(800px, 90vw);
+      text-align: left;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      background: #0b0d14;
+      border: 1px solid #ffffff14;
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: 0 20px 80px #00000080;
+    }
+
+    .terminal .bar {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      padding: 10px 12px;
+      background: #0f1220;
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #ff5f56;
+    }
+
+    .dot.yellow {
+      background: #ffbd2e;
+    }
+
+    .dot.green {
+      background: #27c93f;
+    }
+
+    .terminal pre {
+      margin: 0;
+      padding: 16px;
+      color: #d6deff;
+      white-space: pre-wrap;
+    }
+
+    /* Social links */
+    .social {
+      display: flex;
+      gap: 16px;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .social a {
+      color: var(--text);
+      text-decoration: none;
+      opacity: 0.85;
+      font-weight: 600;
+    }
+
+    .social a:hover {
+      opacity: 1;
+    }
+
+    /* Gradient blobs (animated via CSS) */
+    .blob {
+      position: fixed;
+      z-index: -1;
+      filter: blur(80px);
+      opacity: 0.35;
+      pointer-events: none;
+      mix-blend-mode: screen;
+      will-change: transform, opacity;
+    }
+
+    .blob.one {
+      width: 480px;
+      height: 480px;
+      background: radial-gradient(circle, #7b61ff, transparent 60%);
+      top: -120px;
+      left: -120px;
+      animation: floatY 9s ease-in-out infinite alternate;
+    }
+
+    .blob.two {
+      width: 520px;
+      height: 520px;
+      background: radial-gradient(circle, #19e3ff, transparent 60%);
+      bottom: -140px;
+      right: -120px;
+      animation: floatX 11s ease-in-out infinite alternate;
+    }
+
+    .blob.three {
+      width: 420px;
+      height: 420px;
+      background: radial-gradient(circle, #ff3ca6, transparent 60%);
+      top: 20%;
+      right: 10%;
+      animation: floatXY 13s ease-in-out infinite alternate;
+      opacity: .25;
+    }
+
+    @keyframes floatY {
+      from {
+        transform: translateY(0);
+      }
+
+      to {
+        transform: translateY(40px);
+      }
+    }
+
+    @keyframes floatX {
+      from {
+        transform: translateX(0);
+      }
+
+      to {
+        transform: translateX(-40px);
+      }
+    }
+
+    @keyframes floatXY {
+      from {
+        transform: translate(0, 0);
+      }
+
+      to {
+        transform: translate(-24px, 36px);
+      }
+    }
+
+    /* Responsive tweaks */
+    @media (max-width: 640px) {
+      .nav {
+        gap: 4px;
+        padding: 6px 8px;
+      }
+
+      .nav a {
+        font-size: 12px;
+        padding: 6px 8px;
+      }
+
+      .page-content {
+        padding: 16px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <!-- Background animated blobs -->
+  <div class="blob one"></div>
+  <div class="blob two"></div>
+  <div class="blob three"></div>
+
+  <!-- Top navigation (hash navigation; transitions handled via Motion One) -->
+  <nav class="nav" aria-label="Primary">
+    <a href="#home" data-page="home" class="active">Home</a>
+    <a href="#about" data-page="about">About</a>
+    <a href="#skills" data-page="skills">Skills</a>
+    <a href="#projects" data-page="projects">Projects</a>
+    <a href="#coding" data-page="coding">Coding</a>
+    <a href="#resume" data-page="resume">Resume</a>
+    <a href="#contact" data-page="contact">Contact</a>
+  </nav>
+
+  <!-- HOME -->
+  <section id="home" class="page" data-index="0" aria-label="Home">
+    <div class="page-content">
+      <h1>Hi, I'm <span style="color:var(--accent)">Karthika Selvakumar</span></h1>
+      <p>Full-Stack Developer • Data Science Enthusiast • Problem Solver</p>
+      <div class="cta">
+        <a class="btn" href="https://github.com/KarthikaS08" data-page="projects">View My Work</a>
+        <!-- Fixed Download Resume button -->
+        <a class="btn secondary" href="KarthikaS.Resume.pdf" download>Download Resume</a>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- ABOUT -->
+  <section id="about" class="page" data-index="1" aria-label="About">
+    <div class="page-content">
+      <h2>About Me</h2>
+
+      <img alt="Profile" src="C:\Users\KARTHIKA\OneDrive\Desktop\MyPortfolio\IMG_20250801_232930.jpg"
+        style="height: 250px; width: 220px; border-radius: 50%; border:1px solid #ffffff22; box-shadow: 0 20px 80px #00000088;" />
+      <p style="max-width:800px">Versatile Computer Science Engineering student with expertise in Java full stack,
+        Python, and machine learning. Experienced
+        in developing scalable applications, including a ticket booking system, face recognition attendance app, and
+        ML-based plant
+        disease & tree species classifier. Certified in Python and Data Science, with a focus on building efficient,
+        user-centric
+        solutions.</p>
+    </div>
+  </section>
+
+  <!-- SKILLS -->
+  <section id="skills" class="page" data-index="2" aria-label="Skills">
+    <div class="page-content">
+      <h2>Skills</h2>
+      <p>Core technologies and tools I love to use</p>
+      <div class="grid skills" style="max-width:1000px">
+        <div class="card">Java Full-Stack</div>
+        <div class="card">Python</div>
+        <div class="card">Data Science</div>
+        <div class="card">SQL</div>
+        <div class="card">HTML • CSS • JavaScript</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PROJECTS -->
+  <section id="projects" class="page" data-index="3" aria-label="Projects">
+    <div class="page-content">
+      <h2>Projects</h2>
+      <p>Selected work showcasing design, performance, and DX</p>
+      <div class="grid projects" style="max-width:1100px">
+        <div class="card project-card">
+          <h3>Real-Time Ticket Booking</h3>
+          <p>Java • Spring Boot • React • SQL</p>
+          <a href="https://github.com/KarthikaS08/Real-Time-Ticket-Booking" target="_blank"
+            rel="noopener">Repositary</a>
+        </div>
+        <div class="card project-card">
+          <h3>Plant Disease & Tree Species Classifier</h3>
+          <p>Python • CV • Flask • React</p>
+          <a href="https://github.com/KarthikaS08/Plant-Disease-Prediction" target="_blank"
+            rel="noopener">Repositary</a>
+        </div>
+        <div class="card project-card">
+          <h3>Face Recognition Attendance</h3>
+          <p>OpenCV • face_recognition • CSV Logs</p>
+          <a href="https://github.com/KarthikaS08/Face-Attendance" target="_blank" rel="noopener">Repositary</a>
+        </div>
+        <div class="card project-card">
+          <h3>Resume Parser</h3>
+          <p>Python • NLP • File Handling and Extraction • Flask</p>
+          <a href="https://github.com/KarthikaS08/Resume-Parsing" target="_blank" rel="noopener">Repositary</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CODING / GITHUB HIGHLIGHTS -->
+  <section id="coding" class="page" data-index="4" aria-label="Coding Portfolio" style="margin-top: 20px;">
+    <div class="page-content">
+      <h2>Coding Portfolio</h2>
+      <p>Highlights from GitHub and a tiny terminal intro</p>
+      <div class="terminal">
+        <div class="bar"><span class="dot"></span><span class="dot yellow"></span><span class="dot green"></span></div>
+        <pre id="terminalText"># From my Plant Disease Classification project
+import tensorflow as tf
+from tensorflow.keras.models import Sequential
+from tensorflow.keras.layers import Conv2D, MaxPooling2D, Flatten, Dense
+
+model = Sequential([
+    Conv2D(32, (3,3), activation='relu', input_shape=(128,128,3)),
+    MaxPooling2D(2,2),
+    Conv2D(64, (3,3), activation='relu'),
+    MaxPooling2D(2,2),
+    Flatten(),
+    Dense(128, activation='relu'),
+    Dense(10, activation='softmax')
+])
+
+model.compile(optimizer='adam', loss='categorical_crossentropy', metrics=['accuracy'])
+model.summary()
+</pre>
+      </div>
+      <div class="social" style="margin-top:12px">
+        <a href="https://github.com/KarthikaS08" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://www.linkedin.com/in/karthikas08/" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="https://www.instagram.com/karthika_008_?igsh=ZWhzb3Y1bXlqbTUz" target="_blank"
+          rel="noopener">Instagram</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- RESUME -->
+  <section id="resume" class="page" data-index="5" aria-label="Resume">
+    <div class="page-content">
+      <h2>Resume</h2>
+      <p>Preview below. You can download the PDF too.</p>
+
+      <!-- Embedded PDF preview -->
+      <object data="KarthikaS.Resume.pdf" type="application/pdf" width="100%" height="400"
+        style="border-radius:12px; border:1px solid #ffffff22; background:#0c0f19">
+        <p>Your browser can't preview PDFs.
+          <a class="btn" href="KarthikaS.Resume.pdf" download>Download Resume</a>
+        </p>
+      </object>
+
+      <!-- Download button -->
+      <div class="cta">
+        <a class="btn" href="KarthikaS.Resume.pdf" download>Download Resume</a>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- CONTACT -->
+  <section id="contact" class="page" data-index="6" aria-label="Contact">
+    <div class="page-content">
+      <h2>Contact Me</h2>
+      <p>Let’s build something great together</p>
+      <form class="grid" style="width:min(720px, 92vw); grid-template-columns: 1fr;">
+        <input name="name" placeholder="Your name" required
+          style="padding:12px 14px; border-radius:12px; border:1px solid #ffffff22; background:#0c0f19; color:var(--text)" />
+        <input name="email" placeholder="Your email" required type="email"
+          style="padding:12px 14px; border-radius:12px; border:1px solid #ffffff22; background:#0c0f19; color:var(--text)" />
+        <textarea name="message" placeholder="Your message" rows="5" required
+          style="padding:12px 14px; border-radius:12px; border:1px solid #ffffff22; background:#0c0f19; color:var(--text)"></textarea>
+        <!-- mailto fallback (no extra backend). Replace with your email below. -->
+        <button class="btn" id="mailtoBtn" type="button">Send Email</button>
+      </form>
+      <div class="social" style="margin-top:16px">
+        <a href="https://github.com/KarthikaS08" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://www.linkedin.com/in/karthikas08/" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="https://www.instagram.com/karthika_008_?igsh=ZWhzb3Y1bXlqbTUz" target="_blank"
+          rel="noopener">Instagram</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Motion One (Framer) CDN: no extra frameworks -->
+  <script src="https://cdn.jsdelivr.net/npm/motion@latest"></script>
+  <script>
+    // Ensure Motion One is available
+    const { animate, timeline } = window.motion || {};
+
+    // Pages + navigation state
+    const pages = Array.from(document.querySelectorAll('.page'));
+    const navLinks = Array.from(document.querySelectorAll('.nav a'));
+    let current = 0;
+    let transitioning = false;
+
+    function setActiveLink(id) {
+      navLinks.forEach(a => a.classList.toggle('active', a.getAttribute('data-page') === id));
+    }
+
+    function showPageById(id) {
+      const target = document.getElementById(id);
+      if (!target) return;
+      const next = pages.indexOf(target);
+      if (next === current || next === -1) return;
+      return switchPage(current, next);
+    }
+
+    // Full-page transition using Motion One
+    async function switchPage(fromIndex, toIndex) {
+      if (transitioning || !animate) { // fallback: simple swap
+        pages[fromIndex].style.display = 'none';
+        pages[toIndex].style.display = 'grid';
+        current = toIndex; setActiveLink(pages[toIndex].id); location.hash = pages[toIndex].id; return;
+      }
+      transitioning = true;
+      const from = pages[fromIndex];
+      const to = pages[toIndex];
+
+      to.style.display = 'grid';
+      to.style.opacity = 0;
+
+      // Animate out current, then animate in next
+      await timeline([
+        [from, { opacity: [1, 0], transform: ['translateY(0px) scale(1)', 'translateY(-24px) scale(.98)'] }, { duration: .45, easing: 'ease-in' }],
+        [to, { opacity: [0, 1], transform: ['translateY(24px) scale(.98)', 'translateY(0px) scale(1)'] }, { duration: .55, easing: 'ease-out' }]
+      ]).finished;
+
+      from.style.display = 'none';
+      current = toIndex;
+      setActiveLink(to.id);
+      location.hash = to.id;
+      transitioning = false;
+
+      // Stagger entrance of child elements for extra delight
+      const kids = Array.from(to.querySelectorAll('.page-content > *'));
+      kids.forEach((el, i) => {
+        animate(el, { opacity: [0, 1], transform: ['translateY(12px)', 'translateY(0)'] }, { duration: .5, delay: 0.04 * i, easing: 'ease-out' });
+      });
+    }
+
+    // Initialize
+    function init() {
+      pages.forEach((p, i) => p.style.display = i === 0 ? 'grid' : 'none');
+      location.hash = location.hash || '#home';
+      const initialId = location.hash.replace('#', '');
+      const idx = pages.findIndex(p => p.id === initialId);
+      if (idx > 0) { pages[0].style.display = 'none'; pages[idx].style.display = 'grid'; current = idx; setActiveLink(initialId); }
+
+      // Nav click -> animated transition
+      navLinks.forEach(a => {
+        a.addEventListener('click', (e) => {
+          e.preventDefault();
+          const id = a.getAttribute('data-page');
+          showPageById(id);
+        });
+      });
+
+      // Keyboard navigation (PgUp/PgDn or Arrow keys)
+      window.addEventListener('keydown', (e) => {
+        if (transitioning) return;
+        if (['ArrowDown', 'PageDown'].includes(e.key)) {
+          const next = Math.min(current + 1, pages.length - 1); if (next !== current) switchPage(current, next);
+        } else if (['ArrowUp', 'PageUp'].includes(e.key)) {
+          const prev = Math.max(current - 1, 0); if (prev !== current) switchPage(current, prev);
+        }
+      });
+
+      // Wheel navigation with simple throttle
+      let lastWheel = 0;
+      window.addEventListener('wheel', (e) => {
+        const now = Date.now();
+        if (now - lastWheel < 900 || transitioning) return;
+        lastWheel = now;
+        if (e.deltaY > 20) { const n = Math.min(current + 1, pages.length - 1); if (n !== current) switchPage(current, n); }
+        if (e.deltaY < -20) { const p = Math.max(current - 1, 0); if (p !== current) switchPage(current, p); }
+      }, { passive: true });
+
+      // Coding page: fake terminal typing effect using Motion One (no extra libs)
+      const term = document.getElementById('terminalText');
+      if (term && animate) {
+        const full = "$ echo 'Deploying portfolio'\n> building…\n> optimizing assets…\n> launching 🚀\n> done in 1.2s";
+        term.textContent = '';
+        let i = 0;
+        const type = () => {
+          term.textContent = full.slice(0, i++);
+          if (i <= full.length) requestAnimationFrame(type);
+        };
+        setTimeout(type, 600);
+      }
+
+      // Contact: mailto sender (no backend)
+      const btn = document.getElementById('mailtoBtn');
+      if (btn) {
+        btn.addEventListener('click', (e) => {
+          e.preventDefault(); // Prevents form from submitting traditionally
+
+          const form = btn.closest('form');
+          const data = new FormData(form);
+          const name = encodeURIComponent(data.get('name') || '');
+          const email = encodeURIComponent(data.get('email') || '');
+          const message = encodeURIComponent(data.get('message') || '');
+          const subject = `Portfolio Contact: ${decodeURIComponent(name)}`;
+          const body = `Name: ${decodeURIComponent(name)}%0AEmail: ${decodeURIComponent(email)}%0A%0A${decodeURIComponent(message)}`;
+
+          window.location.href = `mailto:karthikaselvakumar2005@gmail.com?subject=${encodeURIComponent(subject)}&body=${body}`;
+
+          // ✅ Success alert
+          alert("Opening your email app... Please review and send!");
+
+          // ✅ Clear the form
+          form.reset();
+        });
+      }
+
+    }
+
+    window.addEventListener('DOMContentLoaded', init);
+  </script>
+</body>
+
+</html>
